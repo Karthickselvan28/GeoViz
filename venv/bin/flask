@@ -1,4 +1,6 @@
-#!/Users/ben.roshan/Documents/geohash/GeoViz/venv/bin/python3.12
+#!/bin/sh
+'''exec' "/Users/karthikselvan/Desktop/Cursor Projects/GeoViz/venv/bin/python3.13" "$0" "$@"
+' '''
 # -*- coding: utf-8 -*-
 import re
 import sys

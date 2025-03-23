@@ -6,10 +6,12 @@ GeoViz by Ben is a geohash visualizer built with Flask and Folium. It allows use
 
 ## Features
 
-- Upload datasets with geohash-based data.
-- Visualize metrics across geohashes on a Folium map.
-- Customize color thresholds for different metrics.
-- Interactive map with zoom and pan functionalities.
+- Upload datasets with geohash-based data
+- Visualize metrics across geohashes on a Folium map
+- Customize color thresholds for different metrics
+- Interactive map with zoom and pan functionalities
+- Specialized completed rides visualization with automatic color scaling
+- Automatic detection of the most recent data file
 
 ## Prerequisites
 
@@ -38,7 +40,9 @@ Create and activate a virtual environment to isolate project dependencies:
 python3 -m venv venv
 
 # Activate the virtual environment
-source venv/bin/activate
+source venv/bin/activate  # On macOS/Linux
+# or
+.\venv\Scripts\activate  # On Windows
 ```
 
 ### 3. Install Dependencies
@@ -49,7 +53,7 @@ Install all required Python packages by running:
 pip install -r requirements.txt
 ```
 
- ### 4. Run the Application
+### 4. Run the Application
 
 Start the Flask server locally:
 
@@ -59,36 +63,75 @@ python3 app.py
 
 By default, the app will run on http://localhost:5000.
 
-### 5. Troubleshooting: Address Already in Use (Port 5000)
+## How to Use GeoViz
+
+### 1. Data Format
+
+Your dataset should be a CSV file with:
+
+- A `geohash` column containing geohash values
+- One or more metric columns with numerical values
+- For completed rides visualization, include a `completed_rides` column
+
+### 2. Visualization Options
+
+#### Custom Visualization
+
+- Upload your dataset
+- Select the metric you want to visualize
+- Define color thresholds for different ranges
+- View the output on an interactive Folium map
+
+#### Completed Rides Visualization
+
+- Switch to the "Completed Rides" tab
+- Click "Generate Completed Rides Map"
+- View the automatic color-scaled visualization:
+  - Green: Areas with highest number of rides
+  - Yellow: Areas with medium number of rides
+  - Red: Areas with lowest number of rides
+  - Gray: Areas with no rides
+
+### 3. Sample Data
+
+Sample data files are available in the `sample_data` directory for testing purposes.
+
+## Project Structure
+
+```
+GeoViz/
+├── app.py              # Main Flask application
+├── requirements.txt    # Python dependencies
+├── templates/         # HTML templates
+├── uploads/          # Directory for uploaded files and generated maps
+├── sample_data/      # Sample data files
+└── images/           # Project images and screenshots
+```
+
+## Troubleshooting
+
+### Port Already in Use
 
 If you encounter an error stating that the address is already in use, the port 5000 may be occupied by another process. You can either stop that process or start the app on a different port.
 
-a. Run the following command to find the process ID (PID) using port 5000:
+a. Find the process using port 5000:
 
 ```bash
 lsof -i :5000
 ```
 
-b.	You’ll get an output showing the process ID (PID). Use the kill command to stop it:
+b. Stop the process:
 
 ```bash
 kill -9 <PID>
 ```
 
-c.	After stopping the process, restart the Flask app.
+### Access Denied
 
-## How to Use GeoViz by Ben
+If you encounter access denied errors:
 
-### 1. Prepare Your Dataset
-
-	•	Ensure your dataset has a geohash column and one or more metric columns.
-	•	You can upload this dataset to the app and visualize these metrics based on different thresholds.
-
-### 2. Visualize Geospatial Data
-
-	•	Select the metric you want to visualize on the map.
-	•	Define color thresholds for different ranges of the selected metric.
-	•	View the output on an interactive Folium map, where each geohash area will be colored based on the thresholds.
+1. Make sure the `uploads` directory has proper write permissions
+2. Run the application with appropriate user permissions
 
 ## Contributing
 

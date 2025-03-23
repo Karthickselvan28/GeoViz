@@ -1,237 +1,759 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
-<head>
-    <meta charset="utf-8">
+  <head>
+    <meta charset="utf-8" />
     <title>GeoViz by Ben (Beta)</title>
     <style>
-        body {
-            font-family: Arial, sans-serif;
-            margin: 0;
-            padding: 20px;
-            background-color: #f4f4f4;
-            color: #333;
-        }
+      body {
+        font-family: Arial, sans-serif;
+        margin: 0;
+        padding: 20px;
+        background-color: #f4f4f4;
+        color: #333;
+      }
 
-        h1 {
-            text-align: center;
-            color: #2c3e50;
-        }
+      h1 {
+        text-align: center;
+        color: #2c3e50;
+      }
 
-        #container {
-            display: flex;
-            justify-content: center;
-            gap: 20px;
-            flex-wrap: wrap;
-            margin-bottom: 20px;
-        }
+      .tabs {
+        display: flex;
+        justify-content: center;
+        margin-bottom: 20px;
+        gap: 10px;
+      }
 
-        .form-box {
-            background: #fff;
-            padding: 20px;
-            border-radius: 8px;
-            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
-            max-width: 500px;
-            flex: 1;
-            margin: 10px;
-        }
+      .tab-button {
+        padding: 10px 20px;
+        border: none;
+        background-color: #2980b9;
+        color: white;
+        cursor: pointer;
+        border-radius: 4px;
+        font-size: 16px;
+      }
 
-        input[type="file"],
-        select,
-        input[type="number"],
-        input[type="text"] {
-            width: 100%;
-            padding: 10px;
-            margin: 10px 0;
-            border: 1px solid #ccc;
-            border-radius: 4px;
-            font-size: 16px;
-        }
+      .tab-button.active {
+        background-color: #3498db;
+      }
 
-        button {
-            background-color: #2980b9;
-            color: white;
-            padding: 10px;
-            border: none;
-            border-radius: 4px;
-            font-size: 16px;
-            cursor: pointer;
-            width: 100%;
-        }
+      .tab-content {
+        display: none;
+      }
 
-        button:disabled {
-            background-color: #bdc3c7;
-            cursor: not-allowed;
-        }
+      .tab-content.active {
+        display: block;
+      }
 
-        button:hover:not(:disabled) {
-            background-color: #3498db;
-        }
+      #container {
+        display: flex;
+        justify-content: center;
+        gap: 20px;
+        flex-wrap: wrap;
+        margin-bottom: 20px;
+      }
 
-        #map-container {
-            margin-top: 20px;
-        }
+      .form-box {
+        background: #fff;
+        padding: 20px;
+        border-radius: 8px;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        max-width: 500px;
+        flex: 1;
+        margin: 10px;
+      }
 
-        iframe {
-            width: 100%;
-            height: 600px;
-            border: none;
-            border-radius: 8px;
-            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
-        }
+      input[type="file"],
+      select,
+      input[type="number"],
+      input[type="text"] {
+        width: 100%;
+        padding: 10px;
+        margin: 10px 0;
+        border: 1px solid #ccc;
+        border-radius: 4px;
+        font-size: 16px;
+      }
 
-        .threshold-inputs {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            margin: 10px 0;
-        }
+      button {
+        background-color: #2980b9;
+        color: white;
+        padding: 10px;
+        border: none;
+        border-radius: 4px;
+        font-size: 16px;
+        cursor: pointer;
+        width: 100%;
+      }
 
-        .threshold-inputs input,
-        .threshold-inputs select {
-            padding: 8px;
-            font-size: 14px;
-        }
+      button:disabled {
+        background-color: #bdc3c7;
+        cursor: not-allowed;
+      }
 
-        .threshold-inputs button.remove-btn {
-            background: #e74c3c;
-            color: white;
-            border: none;
-            padding: 8px;
-            cursor: pointer;
-            border-radius: 4px;
-        }
+      button:hover:not(:disabled) {
+        background-color: #3498db;
+      }
+
+      #map-container {
+        margin-top: 20px;
+        display: flex;
+        gap: 20px;
+        flex-wrap: wrap;
+      }
+
+      .map-wrapper {
+        flex: 1;
+        min-width: 45%;
+      }
+
+      .map-title {
+        text-align: center;
+        margin-bottom: 10px;
+        font-weight: bold;
+      }
+
+      iframe {
+        width: 100%;
+        height: 600px;
+        border: none;
+        border-radius: 8px;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+      }
+
+      .threshold-inputs {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin: 10px 0;
+      }
+
+      .threshold-inputs input,
+      .threshold-inputs select {
+        padding: 8px;
+        font-size: 14px;
+      }
+
+      .threshold-inputs button.remove-btn {
+        background: #e74c3c;
+        color: white;
+        border: none;
+        padding: 8px;
+        cursor: pointer;
+        border-radius: 4px;
+      }
+
+      .metric-selector {
+        display: flex;
+        gap: 10px;
+        margin-bottom: 10px;
+      }
+
+      .metric-selector select {
+        flex: 1;
+      }
     </style>
-</head>
-<body>
-    <h1>GeoViz by Ben (Beta)</h1>
-    
-    <!-- Container for side-by-side forms -->
-    <div id="container">
-        <!-- Upload file and select metric -->
-        <div class="form-box" id="upload-form">
-            <form id="form-upload">
-                <input type="file" name="file" id="file" required>
-                <select name="metric" id="metric" disabled>
-                    <option value="" disabled selected>Select a metric</option>
-                </select>
-            </form>
-        </div>
+  </head>
+  <body>
+    <header>
+      <h1>GeoViz - Geospatial Data Visualization</h1>
+    </header>
 
-        <!-- Define thresholds and colors -->
-        <div class="form-box" id="threshold-form">
-            <form id="form-thresholds">
-                <h2>Define Thresholds and Colors</h2>
-                <label for="threshold-type">Select Threshold Type:</label>
-                <select id="threshold-type" onchange="setThresholdType()">
-                    <option value="percentile">Percentile</option>
-                    <option value="absolute">Absolute</option>
-                </select>
-                <div id="thresholds-container">
-                    <div class="threshold-inputs">
-                        <select>
-                            <option value=">">Greater Than (>)</option>
-                            <option value="≥">Greater Than or Equal To (≥)</option>
-                            <option value="<">Less Than (<)</option>
-                            <option value="≤">Less Than or Equal To (≤)</option>
-                            <option value="=">Equal To (=)</option>
-                        </select>
-                        <input type="number" class="value-input" placeholder="Percentile (e.g., 90)" required>
-                        <input type="text" placeholder="Color (e.g., red)" required>
-                        <button type="button" class="remove-btn" onclick="removeThreshold(this)">Remove</button>
-                    </div>
-                </div>
-                <button type="button" onclick="addThreshold()">Add Another Threshold</button>
-            </form>
-        </div>
+    <div class="tabs">
+      <button class="tab-button active" onclick="openTab(event, 'custom')">
+        Custom Visualization
+      </button>
+      <button class="tab-button" onclick="openTab(event, 'completed_rides')">
+        Completed Rides
+      </button>
+      <button class="tab-button" onclick="openTab(event, 'supply_demand')">
+        AVG SD RATIO
+      </button>
+      <button class="tab-button" onclick="openTab(event, 'conversion')">
+        Conversion
+      </button>
+      <button class="tab-button" onclick="openTab(event, 'quote-acceptance')">
+        Quote Acceptance
+      </button>
+      <button class="tab-button" onclick="openTab(event, 'fare-acceptance')">
+        Fare Acceptance
+      </button>
     </div>
-    
-    <!-- Button for applying thresholds and generating map -->
-    <div id="container">
-        <button type="button" onclick="applyThresholdsAndGenerateMap()">Apply Thresholds & Generate Map</button>
-    </div>
-    
-    <div id="map-container"></div>
-    
-    <script>
-        // Load columns on file selection and enable metric selection
-        document.getElementById('file').onchange = async function(event) {
-            const formData = new FormData();
-            formData.append('file', event.target.files[0]);
-    
-            const response = await fetch('/map', { method: 'POST', body: formData });
-            const data = await response.json();
-    
-            const metricSelect = document.getElementById('metric');
-            metricSelect.disabled = false;
-            metricSelect.innerHTML = '<option value="" disabled selected>Select a metric</option>';
-            data.columns.forEach(column => {
-                const option = document.createElement('option');
-                option.value = column;
-                option.textContent = column.replace(/_/g, ' ').toUpperCase();
-                metricSelect.appendChild(option);
-            });
-        };
 
-        // Set threshold type and adjust input placeholder
-        function setThresholdType() {
-            const thresholdType = document.getElementById('threshold-type').value;
-            const placeholders = thresholdType === 'percentile' ? 'Percentile (e.g., 90)' : 'Value (e.g., 100)';
-            document.querySelectorAll('.value-input').forEach(input => input.placeholder = placeholders);
-        }
-
-        // Add threshold input set
-        function addThreshold() {
-            const container = document.getElementById('thresholds-container');
-            const div = document.createElement('div');
-            div.classList.add('threshold-inputs');
-            div.innerHTML = `
+    <!-- Custom Visualization Tab -->
+    <div id="custom" class="tab-content">
+      <div class="form-box">
+        <h2>Custom Visualization</h2>
+        <p>
+          Upload a CSV file and select a metric to visualize on the map. The
+          data should include a 'geohash' column and at least one metric column.
+        </p>
+        <form id="custom-form">
+          <input type="file" name="file" id="custom-file" accept=".csv" />
+          <select name="metric" id="metric-select" disabled>
+            <option value="" disabled selected>Select a metric</option>
+          </select>
+          <div id="threshold-form" style="display: none">
+            <h3>Define Thresholds and Colors</h3>
+            <label for="threshold-type">Select Threshold Type:</label>
+            <select id="threshold-type" onchange="setThresholdType()">
+              <option value="percentile">Percentile</option>
+              <option value="absolute">Absolute</option>
+            </select>
+            <div id="thresholds-container">
+              <div class="threshold-inputs">
                 <select>
-                    <option value=">">Greater Than (>)</option>
-                    <option value="≥">Greater Than or Equal To (≥)</option>
-                    <option value="<">Less Than (<)</option>
-                    <option value="≤">Less Than or Equal To (≤)</option>
-                    <option value="=">Equal To (=)</option>
+                  <option value=">">Greater Than (>)</option>
+                  <option value="≥">Greater Than or Equal To (≥)</option>
+                  <option value="<">Less Than (<)</option>
+                  <option value="≤">Less Than or Equal To (≤)</option>
+                  <option value="=">Equal To (=)</option>
                 </select>
-                <input type="number" class="value-input" placeholder="${document.getElementById('threshold-type').value === 'percentile' ? 'Percentile (e.g., 90)' : 'Value (e.g., 100)'}" required>
-                <input type="text" placeholder="Color (e.g., red)" required>
-                <button type="button" class="remove-btn" onclick="removeThreshold(this)">Remove</button>
+                <input
+                  type="number"
+                  class="value-input"
+                  placeholder="Percentile (e.g., 90)"
+                  required
+                />
+                <input type="text" placeholder="Color (e.g., red)" required />
+                <button
+                  type="button"
+                  class="remove-btn"
+                  onclick="removeThreshold(this)"
+                >
+                  Remove
+                </button>
+              </div>
+            </div>
+            <button type="button" onclick="addThreshold()">
+              Add Another Threshold
+            </button>
+          </div>
+          <button type="button" onclick="generateCustomMap()">
+            Generate Map
+          </button>
+        </form>
+      </div>
+      <div id="custom-map-container" class="map-container"></div>
+    </div>
+
+    <!-- Completed Rides Tab -->
+    <div id="completed_rides" class="tab-content">
+      <div class="form-box">
+        <h2>Completed Rides Visualization</h2>
+        <p>
+          This visualization shows the number of completed rides across
+          different geohashes:
+        </p>
+        <ul>
+          <li>Dark Green: Areas with highest number of rides (>80%)</li>
+          <li>Light Green: Areas with high number of rides (60-80%)</li>
+          <li>Yellow: Areas with medium number of rides (40-60%)</li>
+          <li>Orange: Areas with medium-low number of rides (20-40%)</li>
+          <li>Red: Areas with low number of rides (10-20%)</li>
+          <li>Dark Red: Areas with very low number of rides (<10%)</li>
+          <li>Gray: Areas with no rides</li>
+        </ul>
+        <form id="completed-rides-form">
+          <input
+            type="file"
+            name="file"
+            id="completed-rides-file"
+            accept=".csv"
+          />
+          <button type="button" onclick="generateCompletedRidesMap()">
+            Generate Completed Rides Map
+          </button>
+        </form>
+      </div>
+      <div id="completed-rides-map-container" class="map-container"></div>
+    </div>
+
+    <!-- AVG SD RATIO Tab -->
+    <div id="supply_demand" class="tab-content">
+      <div class="form-box">
+        <h2>AVG SD RATIO Visualization</h2>
+        <p>
+          This visualization shows the average supply-demand ratio across
+          different geohashes:
+        </p>
+        <ul>
+          <li>Dark Green: Areas with highest AVG SD RATIO (>2.0)</li>
+          <li>Light Green: Areas with high AVG SD RATIO (1.5-2.0)</li>
+          <li>Yellow: Areas with balanced AVG SD RATIO (1.0-1.5)</li>
+          <li>Orange: Areas with moderate demand pressure (0.5-1.0)</li>
+          <li>Red: Areas with high demand pressure (0.2-0.5)</li>
+          <li>Dark Red: Areas with critical demand pressure (<0.2)</li>
+          <li>Gray: Areas with no data</li>
+        </ul>
+        <form id="supply-demand-form">
+          <input
+            type="file"
+            name="file"
+            id="supply-demand-file"
+            accept=".csv"
+          />
+          <button type="button" onclick="generateSupplyDemandMap()">
+            Generate AVG SD RATIO Map
+          </button>
+        </form>
+      </div>
+      <div id="supply-demand-map-container" class="map-container"></div>
+    </div>
+
+    <!-- Conversion Tab -->
+    <div id="conversion" class="tab-content">
+      <h2>Conversion Visualization</h2>
+      <p>
+        Visualize the conversion rates across different geohash areas. The color
+        coding represents different conversion rate ranges:
+      </p>
+      <ul>
+        <li>
+          <span style="color: #006400">Dark Green</span> for high conversion
+          (>80%)
+        </li>
+        <li>
+          <span style="color: #32cd32">Light Green</span> for good conversion
+          (60-80%)
+        </li>
+        <li>
+          <span style="color: #ffd700">Gold</span> for moderate conversion
+          (40-60%)
+        </li>
+        <li>
+          <span style="color: #ffa500">Orange</span> for low conversion (20-40%)
+        </li>
+        <li>
+          <span style="color: #ff4500">Orange Red</span> for very low conversion
+          (10-20%)
+        </li>
+        <li>
+          <span style="color: #8b0000">Dark Red</span> for poor conversion
+          (<10%)
+        </li>
+        <li><span style="color: #808080">Gray</span> for areas with no data</li>
+      </ul>
+      <form id="conversion-form" onsubmit="generateConversionMap(event)">
+        <input type="file" id="conversion-file" accept=".csv" required />
+        <button type="submit">Generate Conversion Map</button>
+      </form>
+      <div id="conversion-map-container" class="map-container"></div>
+    </div>
+
+    <!-- Quote Acceptance Rate Tab -->
+    <div id="quote-acceptance" class="tab-content">
+      <h2>Quote Acceptance Rate Visualization</h2>
+      <p>
+        Visualize the quote acceptance rates across different geohash areas. The
+        color coding represents different acceptance rate ranges:
+      </p>
+      <ul>
+        <li>
+          <span style="color: #006400">Dark Green</span> for high acceptance
+          (≥50%)
+        </li>
+        <li>
+          <span style="color: #32cd32">Light Green</span> for good acceptance
+          (40-49%)
+        </li>
+        <li>
+          <span style="color: #ffd700">Gold</span> for moderate acceptance
+          (30-39%)
+        </li>
+        <li>
+          <span style="color: #ffa500">Orange</span> for low acceptance (20-29%)
+        </li>
+        <li>
+          <span style="color: #ff4500">Orange Red</span> for very low acceptance
+          (10-19%)
+        </li>
+        <li>
+          <span style="color: #8b0000">Dark Red</span> for poor acceptance
+          (<10%)
+        </li>
+        <li><span style="color: #808080">Gray</span> for areas with no data</li>
+      </ul>
+      <form
+        id="quote-acceptance-form"
+        onsubmit="generateQuoteAcceptanceMap(event)"
+      >
+        <input type="file" id="quote-acceptance-file" accept=".csv" required />
+        <button type="submit">Generate Quote Acceptance Map</button>
+      </form>
+      <div id="quote-acceptance-map-container" class="map-container"></div>
+    </div>
+
+    <!-- Fare Acceptance Rate Tab -->
+    <div id="fare-acceptance" class="tab-content">
+      <h2>Fare Acceptance Rate Visualization</h2>
+      <p>
+        Visualize the fare acceptance rates across different geohash areas. The
+        color coding represents different acceptance rate ranges:
+      </p>
+      <ul>
+        <li>
+          <span style="color: #006400">Dark Green</span> for high acceptance
+          (≥50%)
+        </li>
+        <li>
+          <span style="color: #32cd32">Light Green</span> for good acceptance
+          (40-49%)
+        </li>
+        <li>
+          <span style="color: #ffd700">Gold</span> for moderate acceptance
+          (30-39%)
+        </li>
+        <li>
+          <span style="color: #ffa500">Orange</span> for low acceptance (20-29%)
+        </li>
+        <li>
+          <span style="color: #ff4500">Orange Red</span> for very low acceptance
+          (10-19%)
+        </li>
+        <li>
+          <span style="color: #8b0000">Dark Red</span> for poor acceptance
+          (<10%)
+        </li>
+        <li><span style="color: #808080">Gray</span> for areas with no data</li>
+      </ul>
+      <form
+        id="fare-acceptance-form"
+        onsubmit="generateFareAcceptanceMap(event)"
+      >
+        <input type="file" id="fare-acceptance-file" accept=".csv" required />
+        <button type="submit">Generate Fare Acceptance Map</button>
+      </form>
+      <div id="fare-acceptance-map-container" class="map-container"></div>
+    </div>
+
+    <script>
+      function openTab(evt, tabName) {
+        var i, tabcontent, tablinks;
+        tabcontent = document.getElementsByClassName("tab-content");
+        for (i = 0; i < tabcontent.length; i++) {
+          tabcontent[i].style.display = "none";
+        }
+
+        tablinks = document.getElementsByClassName("tab-button");
+        for (i = 0; i < tablinks.length; i++) {
+          tablinks[i].className = tablinks[i].className.replace(" active", "");
+        }
+
+        document.getElementById(tabName).style.display = "block";
+        evt.currentTarget.className += " active";
+      }
+
+      function generateCustomMap() {
+        const fileInput = document.getElementById("custom-file");
+        const metricSelect = document.getElementById("metric-select");
+        const file = fileInput.files[0];
+        const metric = metricSelect.value;
+
+        if (!file) {
+          alert("Please select a file.");
+          return;
+        }
+
+        if (!metric) {
+          alert("Please select a metric.");
+          return;
+        }
+
+        const thresholdType = document.getElementById("threshold-type").value;
+        const thresholds = Array.from(
+          document.querySelectorAll(".threshold-inputs")
+        ).map((div) => ({
+          type: thresholdType,
+          operator: div.querySelector("select").value,
+          value: div.querySelector(".value-input").value,
+          color: div.querySelector('input[type="text"]').value,
+        }));
+
+        const formData = new FormData();
+        formData.append("file", file);
+        formData.append("metric", metric);
+        formData.append("thresholds", JSON.stringify(thresholds));
+
+        fetch("/map", {
+          method: "POST",
+          body: formData,
+        })
+          .then((response) => response.json())
+          .then((data) => {
+            if (data.error) {
+              alert(data.error);
+              return;
+            }
+            document.getElementById("custom-map-container").innerHTML = `
+              <div class="map-wrapper">
+                <div class="map-title">${metric
+                  .replace("_", " ")
+                  .toUpperCase()}</div>
+                <iframe src="${data.map_path}" frameborder="0"></iframe>
+              </div>
             `;
-            container.appendChild(div);
+          })
+          .catch((error) => {
+            console.error("Error:", error);
+            alert("An error occurred while generating the map.");
+          });
+      }
+
+      function generateCompletedRidesMap() {
+        const fileInput = document.getElementById("completed-rides-file");
+        const file = fileInput.files[0];
+
+        if (!file) {
+          alert("Please select a file.");
+          return;
         }
 
-        // Remove specific threshold input set
-        function removeThreshold(button) {
-            button.closest('.threshold-inputs').remove();
+        const formData = new FormData();
+        formData.append("file", file);
+
+        fetch("/completed_rides", {
+          method: "POST",
+          body: formData,
+        })
+          .then((response) => response.json())
+          .then((data) => {
+            if (data.error) {
+              alert(data.error);
+              return;
+            }
+            document.getElementById(
+              "completed-rides-map-container"
+            ).innerHTML = `
+              <div class="map-wrapper">
+                <div class="map-title">Completed Rides</div>
+                <iframe src="${data.map_path}" frameborder="0"></iframe>
+              </div>
+            `;
+          })
+          .catch((error) => {
+            console.error("Error:", error);
+            alert("An error occurred while generating the map.");
+          });
+      }
+
+      function generateSupplyDemandMap() {
+        const fileInput = document.getElementById("supply-demand-file");
+        const file = fileInput.files[0];
+
+        if (!file) {
+          alert("Please select a file.");
+          return;
         }
 
-        // Apply thresholds and generate map
-        async function applyThresholdsAndGenerateMap() {
-            const thresholdType = document.getElementById('threshold-type').value; // Get the selected threshold type
+        const formData = new FormData();
+        formData.append("file", file);
 
-            // Collect thresholds with the type included
-            const thresholds = Array.from(document.querySelectorAll('.threshold-inputs')).map(div => ({
-                type: thresholdType, // Include the threshold type for each threshold entry
-                operator: div.querySelector('select').value,
-                value: div.querySelector('.value-input').value,
-                color: div.querySelector('input[type="text"]').value
-            }));
+        fetch("/supply_demand", {
+          method: "POST",
+          body: formData,
+        })
+          .then((response) => response.json())
+          .then((data) => {
+            if (data.error) {
+              alert(data.error);
+              return;
+            }
+            document.getElementById("supply-demand-map-container").innerHTML = `
+              <div class="map-wrapper">
+                <div class="map-title">AVG SD RATIO</div>
+                <iframe src="${data.map_path}" frameborder="0"></iframe>
+              </div>
+            `;
+          })
+          .catch((error) => {
+            console.error("Error:", error);
+            alert("An error occurred while generating the map.");
+          });
+      }
 
-            // Send thresholds to the server
-            await fetch('/thresholds', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ thresholds })
-            });
+      function generateConversionMap(event) {
+        event.preventDefault();
+        const fileInput = document.getElementById("conversion-file");
+        const file = fileInput.files[0];
 
-            // Submit map generation after thresholds applied
-            const formData = new FormData();
-            formData.append('file', document.getElementById('file').files[0]);
-            formData.append('metric', document.getElementById('metric').value);
-
-            const response = await fetch('/map', { method: 'POST', body: formData });
-            const data = await response.json();
-            document.getElementById('map-container').innerHTML = `<iframe src="${data.map_path}" frameborder="0"></iframe>`;
+        if (!file) {
+          alert("Please select a file first");
+          return;
         }
+
+        const formData = new FormData();
+        formData.append("file", file);
+
+        fetch("/conversion", {
+          method: "POST",
+          body: formData,
+        })
+          .then((response) => response.json())
+          .then((data) => {
+            if (data.error) {
+              alert(data.error);
+              return;
+            }
+            const mapContainer = document.getElementById(
+              "conversion-map-container"
+            );
+            mapContainer.innerHTML = `<iframe src="${data.map_path}" style="width: 100%; height: 600px; border: none;"></iframe>`;
+          })
+          .catch((error) => {
+            console.error("Error:", error);
+            alert("An error occurred while generating the map");
+          });
+      }
+
+      function generateQuoteAcceptanceMap(event) {
+        event.preventDefault();
+        const fileInput = document.getElementById("quote-acceptance-file");
+        const file = fileInput.files[0];
+
+        if (!file) {
+          alert("Please select a file first");
+          return;
+        }
+
+        const formData = new FormData();
+        formData.append("file", file);
+
+        fetch("/quote_acceptance", {
+          method: "POST",
+          body: formData,
+        })
+          .then((response) => response.json())
+          .then((data) => {
+            if (data.error) {
+              alert(data.error);
+              return;
+            }
+            const mapContainer = document.getElementById(
+              "quote-acceptance-map-container"
+            );
+            mapContainer.innerHTML = `<iframe src="${data.map_path}" style="width: 100%; height: 600px; border: none;"></iframe>`;
+          })
+          .catch((error) => {
+            console.error("Error:", error);
+            alert("An error occurred while generating the map");
+          });
+      }
+
+      function generateFareAcceptanceMap(event) {
+        event.preventDefault();
+        const fileInput = document.getElementById("fare-acceptance-file");
+        const file = fileInput.files[0];
+
+        if (!file) {
+          alert("Please select a file first");
+          return;
+        }
+
+        const formData = new FormData();
+        formData.append("file", file);
+
+        fetch("/fare_acceptance", {
+          method: "POST",
+          body: formData,
+        })
+          .then((response) => response.json())
+          .then((data) => {
+            if (data.error) {
+              alert(data.error);
+              return;
+            }
+            const mapContainer = document.getElementById(
+              "fare-acceptance-map-container"
+            );
+            mapContainer.innerHTML = `<iframe src="${data.map_path}" style="width: 100%; height: 600px; border: none;"></iframe>`;
+          })
+          .catch((error) => {
+            console.error("Error:", error);
+            alert("An error occurred while generating the map");
+          });
+      }
+
+      // Load columns on file selection and enable metric selection
+      document.getElementById("custom-file").onchange = async function (event) {
+        const formData = new FormData();
+        formData.append("file", event.target.files[0]);
+
+        try {
+          const response = await fetch("/map", {
+            method: "POST",
+            body: formData,
+          });
+          const data = await response.json();
+
+          if (data.error) {
+            alert(data.error);
+            return;
+          }
+
+          const metricSelect = document.getElementById("metric-select");
+          metricSelect.disabled = false;
+          metricSelect.innerHTML =
+            '<option value="" disabled selected>Select a metric</option>';
+          data.columns.forEach((column) => {
+            const option = document.createElement("option");
+            option.value = column;
+            option.textContent = column.replace(/_/g, " ").toUpperCase();
+            metricSelect.appendChild(option);
+          });
+        } catch (error) {
+          console.error("Error:", error);
+          alert("An error occurred while processing the file.");
+        }
+      };
+
+      // Show threshold form when metric is selected
+      document.getElementById("metric-select").onchange = function () {
+        const thresholdForm = document.getElementById("threshold-form");
+        thresholdForm.style.display = this.value ? "block" : "none";
+      };
+
+      // Set threshold type and adjust input placeholder
+      function setThresholdType() {
+        const thresholdType = document.getElementById("threshold-type").value;
+        const placeholders =
+          thresholdType === "percentile"
+            ? "Percentile (e.g., 90)"
+            : "Value (e.g., 100)";
+        document
+          .querySelectorAll("#thresholds-container .value-input")
+          .forEach((input) => (input.placeholder = placeholders));
+      }
+
+      // Add threshold input set
+      function addThreshold() {
+        const container = document.getElementById("thresholds-container");
+        const div = document.createElement("div");
+        div.classList.add("threshold-inputs");
+        div.innerHTML = `
+          <select>
+            <option value=">">Greater Than (>)</option>
+            <option value="≥">Greater Than or Equal To (≥)</option>
+            <option value="<">Less Than (<)</option>
+            <option value="≤">Less Than or Equal To (≤)</option>
+            <option value="=">Equal To (=)</option>
+          </select>
+          <input type="number" class="value-input" placeholder="${
+            document.getElementById("threshold-type").value === "percentile"
+              ? "Percentile (e.g., 90)"
+              : "Value (e.g., 100)"
+          }" required>
+          <input type="text" placeholder="Color (e.g., red)" required>
+          <button type="button" class="remove-btn" onclick="removeThreshold(this)">Remove</button>
+        `;
+        container.appendChild(div);
+      }
+
+      // Remove specific threshold input set
+      function removeThreshold(button) {
+        button.closest(".threshold-inputs").remove();
+      }
     </script>
-</body>
+  </body>
 </html>
